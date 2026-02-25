@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multiverse Destroyer</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="game-canvas"></canvas>
+
+        <!-- Main Menu -->
+        <div id="main-menu" class="ui-overlay">
+            <div class="menu-content">
+                <h1 class="game-title">MULTIVERSE<br><span class="title-highlight">DESTROYER</span></h1>
+                <p class="subtitle">100 Floors of Chaos Await</p>
+                <div class="menu-buttons">
+                    <button class="menu-btn" id="btn-new-game">NEW GAME</button>
+                    <button class="menu-btn" id="btn-continue" style="display:none">CONTINUE</button>
+                    <button class="menu-btn" id="btn-settings-main">SETTINGS</button>
+                    <button class="menu-btn" id="btn-controls-main">CONTROLS</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- HUD -->
+        <div id="hud" class="ui-overlay" style="display:none">
+            <div id="hud-top">
+                <div id="hud-bars">
+                    <div class="bar-container">
+                        <div class="bar-label">HP</div>
+                        <div class="bar-bg hp-bar-bg"><div class="bar-fill hp-bar" id="hp-bar"></div></div>
+                        <div class="bar-text" id="hp-text">100/100</div>
+                    </div>
+                    <div class="bar-container">
+                        <div class="bar-label">MP</div>
+                        <div class="bar-bg mp-bar-bg"><div class="bar-fill mp-bar" id="mp-bar"></div></div>
+                        <div class="bar-text" id="mp-text">50/50</div>
+                    </div>
+                    <div class="bar-container">
+                        <div class="bar-label">XP</div>
+                        <div class="bar-bg xp-bar-bg"><div class="bar-fill xp-bar" id="xp-bar"></div></div>
+                        <div class="bar-text" id="xp-text">0/100</div>
+                    </div>
+                </div>
+                <div id="hud-info">
+                    <div id="floor-display">Floor: <span id="floor-num">1</span>/100</div>
+                    <div id="level-display">Lv. <span id="level-num">1</span></div>
+                </div>
+            </div>
+            <div id="hud-bottom">
+                <div id="quick-slots">
+                    <div class="quick-slot" id="slot-1"><span class="slot-key">1</span><span class="slot-item"></span></div>
+                    <div class="quick-slot" id="slot-2"><span class="slot-key">2</span><span class="slot-item"></span></div>
+                    <div class="quick-slot" id="slot-3"><span class="slot-key">3</span><span class="slot-item"></span></div>
+                    <div class="quick-slot" id="slot-4"><span class="slot-key">4</span><span class="slot-item"></span></div>
+                    <div class="quick-slot" id="slot-5"><span class="slot-key">5</span><span class="slot-item"></span></div>
+                </div>
+            </div>
+            <div id="minimap-container">
+                <canvas id="minimap" width="180" height="180"></canvas>
+            </div>
+            <div id="crosshair">+</div>
+            <div id="damage-numbers"></div>
+            <div id="notifications"></div>
+            <div id="enemy-info" style="display:none">
+                <div id="enemy-name"></div>
+                <div class="bar-bg enemy-hp-bg"><div class="bar-fill enemy-hp-bar" id="enemy-hp-bar"></div></div>
+            </div>
+            <div id="interaction-prompt" style="display:none">
+                <span id="interact-key">E</span> <span id="interact-text">Interact</span>
+            </div>
+        </div>
+
+        <!-- Pause Menu -->
+        <div id="pause-menu" class="ui-overlay" style="display:none">
+            <div class="menu-content">
+                <h2>PAUSED</h2>
+                <div class="menu-buttons">
+                    <button class="menu-btn" id="btn-resume">RESUME</button>
+                    <button class="menu-btn" id="btn-inventory">INVENTORY</button>
+                    <button class="menu-btn" id="btn-settings-pause">SETTINGS</button>
+                    <button class="menu-btn" id="btn-controls-pause">CONTROLS</button>
+                    <button class="menu-btn" id="btn-quit">QUIT TO MENU</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inventory -->
+        <div id="inventory-screen" class="ui-overlay" style="display:none">
+            <div class="inventory-content">
+                <h2>INVENTORY</h2>
+                <div class="inventory-layout">
+                    <div id="equipment-panel">
+                        <h3>Equipment</h3>
+                        <div class="equip-slot" data-slot="weapon">
+                            <div class="equip-label">Weapon</div>
+                            <div class="equip-item" id="equip-weapon-item">Empty</div>
+                        </div>
+                        <div class="equip-slot" data-slot="armor">
+                            <div class="equip-label">Armor</div>
+                            <div class="equip-item" id="equip-armor-item">Empty</div>
+                        </div>
+                        <div class="equip-slot" data-slot="accessory">
+                            <div class="equip-label">Accessory</div>
+                            <div class="equip-item" id="equip-accessory-item">Empty</div>
+                        </div>
+                        <div id="player-stats">
+                            <h3>Stats</h3>
+                            <div class="stat-line">STR: <span id="stat-str">10</span></div>
+                            <div class="stat-line">DEF: <span id="stat-def">5</span></div>
+                            <div class="stat-line">AGI: <span id="stat-agi">5</span></div>
+                            <div class="stat-line">INT: <span id="stat-int">5</span></div>
+                        </div>
+                    </div>
+                    <div id="items-panel">
+                        <h3>Items</h3>
+                        <div id="items-grid"></div>
+                    </div>
+                    <div id="item-details">
+                        <h3>Details</h3>
+                        <div id="item-detail-content">Select an item</div>
+                    </div>
+                </div>
+                <button class="menu-btn" id="btn-close-inventory">CLOSE</button>
+            </div>
+        </div>
+
+        <!-- Settings -->
+        <div id="settings-screen" class="ui-overlay" style="display:none">
+            <div class="settings-content">
+                <h2>SETTINGS</h2>
+                <div class="settings-grid">
+                    <div class="setting-row">
+                        <label>Master Volume</label>
+                        <input type="range" id="setting-master-vol" min="0" max="100" value="70">
+                        <span class="setting-val" id="val-master-vol">70%</span>
+                    </div>
+                    <div class="setting-row">
+                        <label>SFX Volume</label>
+                        <input type="range" id="setting-sfx-vol" min="0" max="100" value="80">
+                        <span class="setting-val" id="val-sfx-vol">80%</span>
+                    </div>
+                    <div class="setting-row">
+                        <label>Music Volume</label>
+                        <input type="range" id="setting-music-vol" min="0" max="100" value="60">
+                        <span class="setting-val" id="val-music-vol">60%</span>
+                    </div>
+                    <div class="setting-row">
+                        <label>Mouse Sensitivity</label>
+                        <input type="range" id="setting-sensitivity" min="1" max="20" value="5">
+                        <span class="setting-val" id="val-sensitivity">5</span>
+                    </div>
+                    <div class="setting-row">
+                        <label>Invert Y</label>
+                        <input type="checkbox" id="setting-invert-y">
+                    </div>
+                    <div class="setting-row">
+                        <label>Show FPS</label>
+                        <input type="checkbox" id="setting-show-fps">
+                    </div>
+                    <div class="setting-row">
+                        <label>Particles</label>
+                        <select id="setting-particles">
+                            <option value="high">High</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="low">Low</option>
+                            <option value="off">Off</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="menu-btn" id="btn-close-settings">SAVE &amp; CLOSE</button>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div id="controls-screen" class="ui-overlay" style="display:none">
+            <div class="controls-content">
+                <h2>CONTROLS</h2>
+                <p class="controls-hint">Click a key binding to change it, then press the new key</p>
+                <div id="controls-grid"></div>
+                <div class="controls-buttons">
+                    <button class="menu-btn" id="btn-reset-controls">RESET DEFAULTS</button>
+                    <button class="menu-btn" id="btn-close-controls">SAVE &amp; CLOSE</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Over -->
+        <div id="game-over-screen" class="ui-overlay" style="display:none">
+            <div class="menu-content">
+                <h2 class="game-over-title">DEFEATED</h2>
+                <div id="game-over-stats">
+                    <p>Floor Reached: <span id="go-floor">1</span></p>
+                    <p>Level: <span id="go-level">1</span></p>
+                    <p>Enemies Slain: <span id="go-kills">0</span></p>
+                </div>
+                <div class="menu-buttons">
+                    <button class="menu-btn" id="btn-retry">RETRY</button>
+                    <button class="menu-btn" id="btn-go-menu">MAIN MENU</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Victory -->
+        <div id="victory-screen" class="ui-overlay" style="display:none">
+            <div class="menu-content">
+                <h2 class="victory-title">MULTIVERSE DESTROYED!</h2>
+                <p class="victory-sub">You conquered all 100 floors!</p>
+                <div id="victory-stats">
+                    <p>Level: <span id="vic-level">1</span></p>
+                    <p>Enemies Slain: <span id="vic-kills">0</span></p>
+                </div>
+                <div class="menu-buttons">
+                    <button class="menu-btn" id="btn-vic-menu">MAIN MENU</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div id="loading-screen" class="ui-overlay" style="display:none">
+            <div class="loading-content">
+                <h2>DESCENDING...</h2>
+                <div class="loading-bar-bg"><div class="loading-bar-fill" id="loading-bar"></div></div>
+                <p id="loading-text">Generating Floor 1...</p>
+            </div>
+        </div>
+
+        <!-- FPS counter -->
+        <div id="fps-counter" style="display:none">FPS: 60</div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
